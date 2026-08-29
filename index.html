@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刚好旅行 · 少点套路，多点舒服</title>
+<style>
+  :root {
+    --navy: #2a6db5; --navy-deep: #1e5a9e; --navy-light: #5b93cf;
+    --accent: #3a86d6; --bg: #f5f8fc; --card: #ffffff;
+    --text: #2b3442; --text-sub: #6b7686; --line: #e3e8ef;
+    --ok: #1e7d5a; --warn: #b9770e; --radius: 14px;
+    --slot-early: #b9770e; --slot-noon: #2f6fb2; --slot-night: #5a3f8f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 64px; }
+
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #56a0e8, #2f7cd0);
+    color: #fff; margin-bottom: 14px;
+  }
+  header .logo { font-size: 28px; }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+  header .sub { font-size: 13px; opacity: .78; margin-top: 2px; }
+  header .user { margin-left: auto; font-size: 12px; opacity: .85; text-align: right; }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 16px; }
+  .step {
+    flex: 1; padding: 10px 12px; border-radius: 10px; background: var(--card);
+    border: 1px solid var(--line); display: flex; align-items: center; gap: 10px;
+    color: var(--text-sub); font-size: 14px; font-weight: 600; transition: all .2s;
+  }
+  .step .dot {
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; background: var(--line); color: var(--text-sub); font-size: 12px; flex-shrink: 0;
+  }
+  .step.active { border-color: var(--accent); color: var(--navy); }
+  .step.active .dot { background: var(--accent); color: #fff; }
+  .step.done { border-color: var(--ok); color: var(--ok); }
+  .step.done .dot { background: var(--ok); color: #fff; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--line); padding: 18px; margin-bottom: 14px;
+  }
+  .card h3 { font-size: 17px; color: var(--navy); margin-bottom: 12px; font-weight: 700; }
+  .hint { font-size: 12px; color: var(--text-sub); margin-top: 10px; }
+
+  /* Step1 */
+  .city-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .city-card {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+    cursor: pointer; transition: all .15s; background: #fff;
+  }
+  .city-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .city-card.sel { border-color: var(--accent); background: #eef4fb; box-shadow: 0 0 0 1px var(--accent) inset; }
+  .city-card .c-emoji { font-size: 22px; }
+  .city-card .c-name { font-weight: 700; font-size: 17px; margin-top: 4px; }
+  .city-card .c-slogan { font-size: 11px; color: var(--text-sub); margin-top: 2px; min-height: 30px; }
+  .city-card .c-count { font-size: 11px; color: var(--accent); margin-top: 4px; }
+
+  .companion-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .comp-card {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 6px;
+    text-align: center; cursor: pointer; transition: all .15s; background: #fff;
+  }
+  .comp-card:hover { border-color: var(--accent); }
+  .comp-card.sel { border-color: var(--accent); background: #eef4fb; box-shadow: 0 0 0 1px var(--accent) inset; }
+  .comp-card .cp-emoji { font-size: 22px; }
+  .comp-card .cp-name { font-size: 14px; font-weight: 700; margin-top: 4px; }
+  .comp-card .cp-hint { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+    font-size: 13px; cursor: pointer; background: #fff; transition: all .15s; color: var(--text);
+  }
+  .pill:hover { border-color: var(--accent); }
+  .pill.sel { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+
+  .days-row { display: flex; align-items: center; gap: 14px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); height: 30px; }
+  .days-val { min-width: 64px; text-align: center; font-weight: 700; color: var(--navy); font-size: 20px; }
+
+  .season-row { display: flex; gap: 8px; }
+  .season {
+    flex: 1; text-align: center; padding: 10px 0; border-radius: 10px;
+    border: 1.5px solid var(--line); cursor: pointer; font-size: 13px; background: #fff;
+  }
+  .season.sel { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+
+  .btn {
+    display: inline-block; padding: 12px 26px; border-radius: 10px; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--navy); }
+  .btn-primary:disabled { background: #b8c4d4; cursor: not-allowed; }
+  .btn-ghost { background: #fff; border: 1.5px solid var(--line); color: var(--text-sub); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+
+  /* Step2 */
+  .help-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .btn.help-btn { font-size: 15px; padding: 10px 24px; background: #f28c28; color: #fff; box-shadow: 0 3px 10px rgba(242,140,40,.32); }
+  .btn.help-btn:hover { background: #df7814; }
+  #copyBtn { background: #f28c28; color: #fff; box-shadow: 0 3px 10px rgba(242,140,40,.28); }
+  #copyBtn:hover { background: #df7814; }
+  .help-desc { font-size: 12px; color: var(--text-sub); }
+  .style-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .style-tab {
+    flex: 1; text-align: center; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--line); cursor: pointer; background: #fff; transition: all .15s;
+  }
+  .style-tab .st-name { font-weight: 700; font-size: 14px; }
+  .style-tab .st-desc { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .style-tab.sel { border-color: var(--accent); background: #eef4fb; box-shadow: 0 0 0 1px var(--accent) inset; }
+  .style-tab.sel .st-desc { color: var(--navy-light); }
+
+  .rec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .rec-header .info { font-size: 13px; color: var(--text-sub); }
+  .rec-header .info b { color: var(--navy); }
+  .pick-status {
+    margin-left: auto; font-size: 12px; font-weight: 700; color: var(--accent);
+    background: #eef4fb; padding: 4px 10px; border-radius: 999px;
+  }
+  .spot-grid { display: flex; flex-direction: column; gap: 10px; }
+  .spot-card {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    cursor: pointer; position: relative; transition: all .15s; background: #fff;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .spot-card:hover { border-color: var(--accent); }
+  .spot-card.picked { border-color: var(--accent); background: #eef4fb; }
+  .spot-card .s-top { display: flex; align-items: center; gap: 8px; padding-right: 44px; }
+  .spot-card .s-visual {
+    width: 76px; height: 76px; border-radius: 10px; flex-shrink: 0; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+  }
+  .spot-card .s-visual .s-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity .4s;
+  }
+  .spot-card .s-visual .s-img.ready { opacity: 1; }
+  .spot-card .s-emoji-block {
+    width: 76px; height: 76px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+  }
+  .spot-card .s-emoji { font-size: 20px; }
+  .spot-card .s-name { font-weight: 700; font-size: 16px; }
+  .spot-card .s-tags { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 6px; background: #eef4fb; color: var(--navy); }
+  .tag.pro { background: #e6f2ea; color: var(--ok); }
+  .tag.niche { background: #f0e8fb; color: #7a4fc0; font-weight: 700; }
+  .cat-tab.niche-tab { border-color: #d8c6f0; color: #7a4fc0; font-weight: 700; }
+  .cat-tab.niche-tab.sel { background: #7a4fc0; border-color: #7a4fc0; color: #fff; }
+  .tag.con { background: #fbeae8; color: #c0392b; }
+  .tag.cost1 { background: #e6f2ea; color: var(--ok); }
+  .tag.cost2 { background: #fdf3e3; color: var(--warn); }
+  .slot-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 700; color: #fff;
+  }
+  .slot-early { background: var(--slot-early); }
+  .slot-noon { background: var(--slot-noon); }
+  .slot-night { background: var(--slot-night); }
+  .badge-custom {
+    display: inline-block; font-size: 10px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--navy-light), var(--accent));
+    padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px;
+  }
+  .filter-note {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: var(--navy-light); background: #fdf3e3;
+    border: 1px solid #f0dcb4; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
+  }
+  .filter-note .link {
+    color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline;
+  }
+  .spot-card.hidden-card { opacity: .62; background: #f7f9fb; }
+  .spot-card.hidden-card .s-hidden-reason {
+    position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 700;
+    color: #c0392b; background: #fbeae8; padding: 2px 7px; border-radius: 999px;
+  }
+  .flash { animation: flashBorder 1.2s ease 2; }
+  @keyframes flashBorder {
+    0%, 100% { border-color: var(--line); }
+    50% { border-color: var(--warn); box-shadow: 0 0 0 3px rgba(185,119,14,.18); }
+  }
+  .energy-chill {
+    font-size: 12px; color: var(--warn); font-weight: 700; cursor: pointer;
+    margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #fdf3e3;
+    display: inline-block;
+  }
+  .energy-chill:hover { background: #f7e5c3; }
+  .r-map-tag {
+    font-size: 10px; color: #fff; background: rgba(30,58,95,.75);
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-tab {
+    padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+    font-size: 13px; cursor: pointer; background: #fff; transition: all .15s; color: var(--text);
+  }
+  .cat-tab:hover { border-color: var(--accent); }
+  .cat-tab.sel { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 700; }
+  .spot-card .s-body { flex: 1; min-width: 0; }
+  .spot-card .s-right {
+    flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .spot-card .s-topline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .spot-card .s-topline .s-score { position: static; margin-left: auto; }
+  .spot-card .s-meta-mini { font-size: 11px; color: var(--text-sub); text-align: right; }
+  .spot-card .s-objline { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 12px; }
+  .s-objline .s-why { display: inline-block; background: #eef4fb; color: var(--accent); border-radius: 8px; padding: 4px 8px; }
+  .s-objline .s-con { display: inline-block; background: #fbeae8; color: #c0392b; border-radius: 8px; padding: 4px 8px; }
+  .budget-bar {
+    font-size: 14px; color: var(--text); background: #eef4fb; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px;
+  }
+  .budget-bar b { color: var(--navy); font-size: 18px; }
+  .lodging-card { border-left: 4px solid var(--accent); }
+  .lodging-card .l-title { font-size: 13px; color: var(--text-sub); font-weight: 700; margin-bottom: 6px; }
+  .lodging-card .l-area { font-weight: 800; font-size: 18px; color: var(--navy); }
+  .lodging-card .l-reason { font-size: 12px; color: var(--text-sub); margin-top: 6px; line-height: 1.7; }
+  .day-budget {
+    font-size: 11px; font-weight: 700; color: var(--accent); background: #eef4fb;
+    padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 1px;
+  }
+  .spot-card .s-desc { font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+  .spot-card .s-why {
+    font-size: 11px; color: var(--accent); margin-top: 6px;
+    background: #eef4fb; border-radius: 8px; padding: 5px 8px;
+  }
+  .spot-card .s-tips {
+    font-size: 11px; color: var(--warn); margin-top: 6px;
+    background: #fdf6e9; border-radius: 8px; padding: 5px 8px;
+  }
+  .spot-card .s-meta { font-size: 11px; color: var(--text-sub); margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .spot-card .s-score {
+    position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 700;
+    color: var(--ok); background: #e8f5ef; padding: 2px 7px; border-radius: 999px;
+  }
+  .check {
+    position: absolute; bottom: 10px; right: 10px; width: 22px; height: 22px;
+    border-radius: 50%; border: 2px solid var(--line); display: flex;
+    align-items: center; justify-content: center; font-size: 12px; color: #fff;
+    font-weight: 700; transition: all .15s;
+  }
+  .spot-card.picked .check { background: var(--accent); border-color: var(--accent); }
+
+  /* Step3 */
+  .day-card { border-left: 4px solid var(--accent); }
+  .day-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .day-head .d-label { font-size: 19px; font-weight: 800; color: var(--navy); }
+  .day-head .d-theme { font-size: 14px; color: var(--accent); font-weight: 600; }
+  .day-head .d-stats { margin-left: auto; font-size: 12px; color: var(--text-sub); }
+  .energy {
+    display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;
+    font-size: 11px; font-weight: 700; color: var(--text-sub);
+  }
+  .energy .e-bar {
+    width: 46px; height: 6px; border-radius: 4px; background: #eef1f5;
+    overflow: hidden; display: inline-block;
+  }
+  .energy .e-bar i { display: block; height: 100%; border-radius: 4px; }
+  .energy .e-lv { padding: 1px 8px; border-radius: 999px; color: #fff; font-size: 10px; }
+  .too-long { color: var(--warn); font-size: 12px; font-weight: 700; }
+  .slot-sec { margin-top: 10px; }
+  .slot-title {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+    color: var(--slot-noon); margin-bottom: 4px;
+  }
+  .slot-title .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .route-list { list-style: none; }
+  .route-list li {
+    display: flex; align-items: center; gap: 12px; padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .route-list li:last-child { border-bottom: none; }
+  .r-idx {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--navy);
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .r-main { flex: 1; min-width: 0; }
+  .r-name { font-weight: 700; font-size: 15px; }
+  .r-tip { font-size: 11px; color: var(--warn); margin-top: 2px; }
+  .r-desc { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .route-list li.meal-item { background: #fdf6ec; border-radius: 8px; }
+  .meal-sec .slot-title { color: #b9770e; }
+  .meal-badge {
+    font-size: 10px; font-weight: 700; color: #b9770e; background: #fdf3e3;
+    padding: 1px 7px; border-radius: 999px; margin-left: 4px; vertical-align: 1px;
+  }
+  .r-time { font-size: 11px; color: var(--text-sub); text-align: right; flex-shrink: 0; }
+  .r-time b { color: var(--navy); }
+  .r-del {
+    border: none; background: none; color: #b8c4d4; font-size: 16px; cursor: pointer;
+    padding: 4px; border-radius: 6px; flex-shrink: 0; transition: all .15s;
+  }
+  .r-del:hover { color: #c0392b; background: #fbeae8; }
+  .travel-note { font-size: 11px; color: var(--warn); margin-left: 36px; }
+
+  .add-btn-row { display: flex; gap: 10px; justify-content: space-between; margin: 4px 0 14px; flex-wrap: wrap; }
+  .add-panel {
+    display: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 14px;
+  }
+  .add-panel.show { display: block; }
+  .add-panel h4 { font-size: 14px; color: var(--navy); margin-bottom: 10px; }
+  .add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .add-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 13px;
+    transition: all .15s; background: #fff;
+  }
+  .add-item:hover { border-color: var(--accent); }
+  .add-item.sel { border-color: var(--accent); background: #eef4fb; }
+  .add-item .ai-name { font-weight: 700; }
+  .add-item .ai-meta { font-size: 11px; color: var(--text-sub); }
+  @media (max-width: 640px) { .add-grid { grid-template-columns: 1fr; } }
+
+  .result-summary {
+    font-size: 14px; color: var(--text-sub); padding: 10px 14px; background: #eef4fb;
+    border-radius: 10px; margin-bottom: 14px;
+  }
+  .result-summary b { color: var(--navy); font-size: 16px; }
+  .map-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .map-btn {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; cursor: pointer; color: var(--text); font-weight: 600;
+  }
+  .map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .map-tip { font-size: 11px; color: var(--text-sub); margin-left: auto; }
+  .map-box { margin-bottom: 4px; }
+  .map-box canvas { width: 100%; height: auto; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); }
+  .map-legend { font-size: 11px; color: var(--text-sub); margin-top: 4px; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy-deep); color: #fff; padding: 10px 22px; border-radius: 10px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .loading { text-align: center; padding: 30px; color: var(--text-sub); font-size: 14px; }
+
+  @media (max-width: 640px) {
+    .city-grid { grid-template-columns: repeat(2, 1fr); }
+    .companion-grid { grid-template-columns: repeat(3, 1fr); }
+    .spot-grid { gap: 8px; }
+    .step { font-size: 12px; padding: 8px; gap: 6px; }
+    .step .txt { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🧳</div>
+    <div>
+      <h1>刚好旅行</h1>
+      <div class="sub">少点套路，多点舒服</div>
+    </div>
+    <div class="user" id="userName"></div>
+  </header>
+
+  <div class="steps">
+    <div class="step active" id="st1"><span class="dot">1</span><span class="txt">定行程</span></div>
+    <div class="step" id="st2"><span class="dot">2</span><span class="txt">挑项目</span></div>
+    <div class="step" id="st3"><span class="dot">3</span><span class="txt">看路线</span></div>
+  </div>
+
+  <!-- Step 1 -->
+  <section id="step1">
+    <div class="card" style="background:#eef4fb;border-color:#cfe0f2;">
+      <div style="font-size:13px;color:var(--navy-light);line-height:1.8;">
+        <b>💡 怎么用：</b>先选城市和同行人（同行的人才是一趟旅行最重要的变量——带娃和带爸妈是两份完全不同的行程），再选预算/天数/季节，一键生成推荐。
+      </div>
+    </div>
+    <div class="card">
+      <h3>① 想去哪儿？</h3>
+      <div class="city-grid" id="cityGrid"></div>
+    </div>
+    <div class="card">
+      <h3>② 跟谁一起去？</h3>
+      <div class="companion-grid" id="compGrid"></div>
+    </div>
+    <div class="card">
+      <h3>③ 预算怎么算？</h3>
+      <div class="pill-row" id="budgetRow"></div>
+    </div>
+    <div class="card">
+      <h3>④ 玩几天？</h3>
+      <div class="days-row">
+        <input type="range" id="daysSlider" min="1" max="7" value="3">
+        <span class="days-val" id="daysVal">3 天</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⑤ 什么季节出发？</h3>
+      <div class="season-row" id="seasonRow"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="genBtn">生成推荐 →</button>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section id="step2" style="display:none;">
+    <div class="card">
+      <div class="help-bar">
+        <button class="btn btn-primary help-btn" onclick="autoRecommend()">✨ 帮我推荐</button>
+        <span class="help-desc">按你的条件自动挑好适量项目，也可以自己点卡片增减</span>
+      </div>
+      <div class="step-intro">👆 上面按钮帮你挑，下面按分类自己挑。💡 = 推荐理由，⚠️ = 避雷。选完直接规划。</div>
+      <div class="style-tabs" id="styleTabs"></div>
+      <div class="rec-header">
+        <div class="info" id="recInfo"></div>
+        <div class="pick-status" id="pickStatus">已选 0</div>
+      </div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="spot-grid" id="spotGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="clearBtn">清空</button>
+        <button class="btn btn-primary" id="planBtn">规划路线 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section id="step3" style="display:none;">
+    <div class="card map-box">
+      <div class="map-tools">
+        <button class="map-btn" onclick="mapZoomBy(1.25)">＋ 放大</button>
+        <button class="map-btn" onclick="mapZoomBy(0.8)">－ 缩小</button>
+        <button class="map-btn" onclick="mapReset()">⟳ 复位</button>
+        <span class="map-tip">滚轮缩放 · 按住拖拽平移</span>
+      </div>
+      <div id="mapCanvasWrap"></div>
+      <div class="map-legend">📍 相对位置示意：★ 市中心，不同颜色为不同天，连线为游玩顺序。点密集时放大查看；<b>点击下方某天卡片</b>，图上高亮该天路线。</div>
+    </div>
+    <div class="result-summary" id="resultSummary"></div>
+    <div class="budget-bar" id="budgetBar"></div>
+    <div class="add-btn-row">
+      <button class="btn btn-ghost" id="addBtn">＋ 添加项目</button>
+      <span style="font-size:12px;color:var(--text-sub);align-self:center;">点 ✕ 可移除，路线会实时重排</span>
+    </div>
+    <div class="add-panel" id="addPanel">
+      <h4>从推荐里补充项目（点击勾选，然后更新路线）</h4>
+      <div class="add-grid" id="addGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="addCloseBtn">关闭</button>
+        <button class="btn btn-primary" id="addApplyBtn">更新路线</button>
+      </div>
+    </div>
+    <div class="card lodging-card" id="lodgingCard" style="display:none;"></div>
+    <div id="planList"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="restartBtn">🔄 重新定行程</button>
+      <button class="btn btn-ghost" id="backBtn">← 返回调整</button>
+      <button class="btn btn-primary" id="copyBtn">生成「我的行程」</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./data.js"></script>
+<script src="./engine.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const state = {
+  meta: null, city: '', companion: 'solo', budget: '舒适', days: 3, season: '',
+  style: 'standard', recommended: [], picked: new Set(), plans: null,
+  cat: 'all', budgetTotal: null, lodging: null, focusDay: null
+};
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+async function api(url, body) {
+  return window.TripEngine.api(url, body);
+}
+const qs = (params) => '?' + Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+const COST_LABEL = ['免费/低消', '中等花费', '高消费'];
+const SLOT_LABEL = { '早': '上午', '午': '下午', '下午': '下午', '晚': '晚上', '午餐': '午餐', '晚餐': '晚餐' };
+const DAY_COLORS = ['#3a86d6', '#2ba36c', '#e8963a', '#8a63d2', '#e2574c', '#20b2c8', '#8b95a5'];
+// 客观避雷表述（与后端口径一致）
+const CON_TEXT = { '人多': '人流量大，排队时间长', '需预约': '需提前预约', '步行量大': '步行量大，对体力有要求', '消费高': '门票/消费偏高', '日照强': '户外日照强，注意防晒', '周一闭馆': '周一闭馆', '商业化': '商业化程度较高' };
+const HOTEL_PRICE = { '经济': 75, '舒适': 150, '品质': 300 };
+
+/* ---------- Step 1 ---------- */
+async function init() {
+  try {
+    const data = await api('/api/meta');
+    state.meta = data;
+
+    $('cityGrid').innerHTML = data.cities.map(c => `
+      <div class="city-card" data-key="${c.key}" onclick="pickCity('${c.key}')">
+        <div class="c-emoji">${c.emoji}</div>
+        <div class="c-name">${c.name}</div>
+        <div class="c-slogan">${c.slogan}</div>
+        <div class="c-count">${c.spot_count} 个精选景点</div>
+      </div>`).join('');
+
+    $('compGrid').innerHTML = data.companions.map(c => `
+      <div class="comp-card ${c.key === 'solo' ? 'sel' : ''}" data-key="${c.key}" onclick="pickComp('${c.key}')">
+        <div class="cp-emoji">${c.emoji}</div>
+        <div class="cp-name">${c.label}</div>
+      </div>`).join('');
+
+    $('budgetRow').innerHTML = data.budgets.map(b => `
+      <div class="pill ${b === '舒适' ? 'sel' : ''}" data-b="${b}" onclick="pickBudget('${b}')">${b}</div>`).join('');
+
+    const month = new Date().getMonth() + 1;
+    const guess = month >= 3 && month <= 5 ? '春' : month >= 6 && month <= 8 ? '夏' : month >= 9 && month <= 11 ? '秋' : '冬';
+    state.season = data.seasons.includes(guess) ? guess : data.seasons[0];
+    renderSeasons();
+
+    if (data.cities.length) { state.city = data.cities[0].key; markCity(); }
+    renderStyleTabs();
+
+    $('userName').textContent = '公开演示版';
+  } catch (e) {
+    toast('加载失败：' + e.message);
+  }
+}
+
+function renderSeasons() {
+  $('seasonRow').innerHTML = state.meta.seasons.map(s => `
+    <div class="season ${s === state.season ? 'sel' : ''}" onclick="pickSeason('${s}')">${s}</div>`).join('');
+}
+function markCity() {
+  document.querySelectorAll('.city-card').forEach(el => el.classList.toggle('sel', el.dataset.key === state.city));
+}
+function pickCity(k) { state.city = k; markCity(); }
+function pickComp(k) {
+  state.companion = k;
+  const c = state.meta.companions.find(x => x.key === k);
+  state.style = c.default_style;
+  document.querySelectorAll('.comp-card').forEach(el => el.classList.toggle('sel', el.dataset.key === k));
+  renderStyleTabs();
+}
+function pickBudget(b) {
+  state.budget = b;
+  document.querySelectorAll('[data-b]').forEach(el => el.classList.toggle('sel', el.dataset.b === b));
+}
+function pickSeason(s) { state.season = s; renderSeasons(); }
+$('daysSlider').addEventListener('input', e => {
+  state.days = +e.target.value; $('daysVal').textContent = state.days + ' 天';
+});
+
+function renderStyleTabs() {
+  $('styleTabs').innerHTML = state.meta.styles.map(s => `
+    <div class="style-tab ${s.key === state.style ? 'sel' : ''}" data-s="${s.key}" onclick="pickStyle('${s.key}')">
+      <div class="st-name">${s.label}</div>
+      <div class="st-desc">${s.desc}</div>
+    </div>`).join('');
+}
+function pickStyle(s) {
+  if (s === state.style) return;
+  state.style = s; renderStyleTabs();
+  generate(); // 换风格重新推荐
+}
+
+/* ---------- Step 2 ---------- */
+async function generate() {
+  if (!state.city) return toast('先选一个城市');
+  const btn = $('genBtn'); btn.disabled = true; btn.textContent = '推荐中…';
+  try {
+    const data = await api('/api/recommend' + qs({
+      city: state.city, companion: state.companion, budget: state.budget,
+      season: state.season, days: state.days, style: state.style
+    }));
+    state.recommended = data.recommended;
+    state.hidden = data.hidden || [];
+    state.hiddenNote = data.hidden_note || '';
+    state.showHidden = false;
+    state.suggestCount = data.suggest_count;
+    state.cat = 'all';
+    state.picked = new Set();  // 不自动勾选，让用户自己挑
+    renderSpots(data);
+    goStep(2);
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '生成推荐 →';
+  }
+}
+$('genBtn').addEventListener('click', generate);
+
+const CITY_COLORS = { beijing: '#8f3b2c', shanghai: '#1f4e79', chengdu: '#2f6b46', hangzhou: '#1f6f6b', xian: '#7a5c2e', sanya: '#17698f' };
+function spotVisual(s) {
+  const color = CITY_COLORS[state.city] || '#35507a';
+  return `<div class="s-visual" style="background:${color}">
+    <span class="s-visual-emoji">${s.emoji}</span>
+    <img class="s-img" src="${s.img}" data-id="${s.id}" alt="${s.name}" loading="lazy">
+  </div>`;
+}
+
+function spotCardHtml(s, idx) {
+  const badge = s.style_badge ? `<span class="badge-custom">${s.style_badge}</span>` : '';
+  const cardColor = SPOT_COLORS[idx % SPOT_COLORS.length];
+  const picked = state.picked.has(s.id);
+  const slotCls = s.best_time === '早' ? 'early' : s.best_time === '晚' ? 'night' : 'noon';
+  const cons = (s.con_tags || []).slice(0, 2).map(t => CON_TEXT[t] || t);
+  return `
+    <div class="spot-card ${picked ? 'picked' : ''} ${s.hidden_reason ? 'hidden-card' : ''}" style="${picked ? `border-color:${cardColor};background:${hexToRgba(cardColor, .1)};` : ''}" onclick="toggleSpot('${s.id}')">
+      ${s.hidden_reason ? `<div class="s-hidden-reason">已隐藏：${s.hidden_reason.replace('已隐藏「','').replace('」的项目','')}</div>` : ''}
+      ${spotVisual(s)}
+      <div class="s-body">
+        <div class="s-topline">
+          <span class="s-name">${s.name}</span>${badge}
+          <span class="s-score" title="综合匹配分：同行人 + 预算 + 季节 + 热度加权；精髓景点 +0.5">匹配 ${s.score}</span>
+        </div>
+        <div class="s-tags">
+          ${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          ${(s.pro_tags || []).includes('小众') ? '<span class="tag niche">◆ 小众</span>' : ''}
+          <span class="tag cost${s.cost}">${COST_LABEL[s.cost]}</span>
+          <span class="slot-badge slot-${slotCls}">${SLOT_LABEL[s.best_time] || s.best_time}去</span>
+        </div>
+        <div class="s-desc">${s.play_desc || s.desc}</div>
+        <div class="s-objline">
+          ${s.why.length ? `<span class="s-why">💡 ${s.why.join(' · ')}</span>` : ''}
+          ${cons.length ? `<span class="s-con">⚠️ ${cons.join(' · ')}</span>` : ''}
+        </div>
+      </div>
+      <div class="s-right">
+        <div class="s-meta-mini">⏱ ${s.duration_hours}h · 🗺 ${s.distance_km}km</div>
+        <div class="check" style="${picked ? `background:${cardColor};border-color:${cardColor}` : ''}">✓</div>
+      </div>
+    </div>`;
+}
+
+function renderSpots(data) {
+  $('recInfo').innerHTML =
+    `${data.city_name} · ${data.companion_label} · ${data.budget} · ${data.days} 天 · ${data.season}季 · 「${data.style_label}」玩法，<b>${data.recommended.length}</b> 个候选`;
+
+  let filterHtml = '';
+  if (state.hidden && state.hidden.length) {
+    filterHtml = `
+      <div class="filter-note">
+        <span>🔍 ${state.hiddenNote}</span>
+        <span class="link" onclick="toggleHidden()">${state.showHidden ? '收起隐藏项' : '仍然显示'}</span>
+      </div>`;
+  }
+
+  // 分类 tabs（按类别挑选）
+  const counts = {};
+  data.recommended.forEach(s => counts[s.category] = (counts[s.category] || 0) + 1);
+  const cats = state.meta.categories.filter(c => counts[c.key]);
+  const nicheCount = data.recommended.filter(s => (s.pro_tags || []).includes('小众')).length;
+  $('catTabs').innerHTML =
+    `<div class="cat-tab ${state.cat === 'all' ? 'sel' : ''}" onclick="pickCat('all')">全部 ${data.recommended.length}</div>`
+    + cats.map(c => `<div class="cat-tab ${state.cat === c.key ? 'sel' : ''}" onclick="pickCat('${c.key}')">${c.label} ${counts[c.key]}</div>`).join('')
+    + (nicheCount ? `<div class="cat-tab niche-tab ${state.cat === 'niche' ? 'sel' : ''}" onclick="pickCat('niche')">◆ 小众拾遗 ${nicheCount}</div>` : '');
+
+  const visibleList = state.cat === 'all' ? data.recommended
+    : state.cat === 'niche' ? data.recommended.filter(s => (s.pro_tags || []).includes('小众'))
+    : data.recommended.filter(s => s.category === state.cat);
+
+  const hiddenHtml = (state.showHidden && state.hidden && state.hidden.length)
+    ? `<div style="margin-top:6px;font-size:11px;color:var(--text-sub);">— 不太合适的项目（点了也可以加入，但别怪我没提醒）—</div>`
+        + state.hidden.map((s, i) => spotCardHtml(s, visibleList.length + i)).join('')
+    : '';
+
+  $('spotGrid').innerHTML = filterHtml
+    + visibleList.map((s, i) => spotCardHtml(s, i)).join('')
+    + hiddenHtml;
+  // 水彩配图：加载完成淡入，失败则移除（保留底下 emoji 色块）
+  document.querySelectorAll('#spotGrid img.s-img').forEach(img => {
+    if (img.complete && img.naturalWidth) img.classList.add('ready');
+    img.addEventListener('load', () => img.classList.add('ready'), { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
+  });
+  updatePickStatus();
+}
+
+function pickCat(k) { state.cat = k; renderSpotsView(); }
+
+function toggleHidden() {
+  state.showHidden = !state.showHidden;
+  renderSpotsView();
+}
+
+function toggleSpot(id) {
+  if (state.picked.has(id)) state.picked.delete(id); else state.picked.add(id);
+  renderSpotsView();
+}
+function renderSpotsView() {
+  const data = {
+    companion: state.companion, companion_label: state.meta.companions.find(c => c.key === state.companion).label,
+    budget: state.budget, days: state.days, season: state.season, style_label: state.meta.styles.find(s => s.key === state.style).label,
+    recommended: state.recommended, city_name: state.meta.cities.find(c => c.key === state.city).name
+  };
+  renderSpots(data);
+}
+function updatePickStatus() {
+  const total = state.recommended.length + (state.hidden ? state.hidden.length : 0);
+  const perDayCap = { compact: 9, standard: 7, relaxed: 5 }[state.style] || 7;
+  const sc = state.suggestCount ? ` · 建议 ${state.suggestCount} 个（${state.days} 天，景点时长≤${perDayCap}h/天）` : '';
+  $('pickStatus').textContent = `已选 ${state.picked.size} / ${total}${sc}`;
+}
+async function autoRecommend() {
+  const n = state.suggestCount || 7;
+  const perDayCap = { compact: 9, standard: 7, relaxed: 5 }[state.style] || 7;
+  const maxHours = state.days * perDayCap;
+  const sorted = [...state.recommended].sort((a, b) => b.score - a.score);
+  const chosen = [];
+  let hours = 0;
+  for (const s of sorted) {
+    if (chosen.length >= n) break;
+    if (chosen.length === 0 || hours + s.duration_hours <= maxHours) {
+      chosen.push(s);
+      hours += s.duration_hours;
+    }
+  }
+
+  // 先试排；若某天 >120%，自动删掉该天最耗时景点再重排，避免系统自推不可行路线
+  let ids = chosen.map(s => s.id);
+  const removed = [];
+  for (let round = 0; round < n; round++) {
+    if (!ids.length) break;
+    const data = await api('/api/plan', {
+      city: state.city, days: state.days, spot_ids: ids,
+      companion: state.companion, budget: state.budget, season: state.season, style: state.style
+    });
+    const over = data.plans
+      .filter(d => d.energy_pct > 120 || d.est_total_hours > 14)
+      .sort((a, b) => (b.est_total_hours - 14) + b.energy_pct / 100 - ((a.est_total_hours - 14) + a.energy_pct / 100));
+    if (!over.length) {
+      state.plans = data.plans;
+      state.budgetTotal = data.budget_total;
+      state.lodging = data.lodging;
+      break;
+    }
+    const candidates = over[0].spots
+      .filter(s => !s.is_meal && ids.includes(s.id))
+      .sort((a, b) => b.duration_hours - a.duration_hours);
+    if (!candidates.length) break;
+    removed.push(candidates[0].name);
+    ids = ids.filter(id => id !== candidates[0].id);
+  }
+  state.picked = new Set(ids);
+  renderSpotsView();
+  toast(removed.length
+    ? `已帮你挑好 ${ids.length} 个，并自动移除超载项：${removed.join('、')}`
+    : `已帮你挑好 ${ids.length} 个项目，景点时长约 ${hours}h`);
+}
+$('clearBtn').addEventListener('click', () => {
+  state.picked.clear(); renderSpotsView();
+});
+$('planBtn').addEventListener('click', async () => {
+  if (state.picked.size === 0) return toast('至少勾选一个项目');
+  await doPlan();
+});
+
+async function doPlan() {
+  const btn = $('planBtn'); btn.disabled = true; btn.textContent = '规划中…';
+  try {
+    const data = await api('/api/plan', {
+      city: state.city, days: state.days, spot_ids: [...state.picked],
+      companion: state.companion, budget: state.budget, season: state.season, style: state.style
+    });
+    state.plans = data.plans;
+    state.budgetTotal = data.budget_total;
+    state.lodging = data.lodging;
+    renderPlans();
+    goStep(3);
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '规划路线 →';
+  }
+}
+
+async function removeSpot(id) {
+  state.picked.delete(id);
+  if (state.picked.size === 0) { goStep(2); renderSpotsView(); return toast('已移除全部项目'); }
+  try {
+    const data = await api('/api/plan', {
+      city: state.city, days: state.days, spot_ids: [...state.picked],
+      companion: state.companion, budget: state.budget, season: state.season, style: state.style
+    });
+    state.plans = data.plans;
+    state.budgetTotal = data.budget_total;
+    state.lodging = data.lodging;
+    renderPlans();
+    toast('已移除，路线已重新规划');
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+/* ---------- Step 3 ---------- */
+const ENERGY_COLOR = { '松弛': '#1e7d5a', '充实': '#b9770e', '特种兵': '#c0392b' };
+const SPOT_COLORS = ['#3a86d6', '#2ba36c', '#e8963a', '#8a63d2', '#e2574c', '#20b2c8', '#d4699e', '#7a9e3f', '#c0852f', '#5f7a9e'];
+const hexToRgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+function focusDay(day) {
+  state.focusDay = (state.focusDay === day) ? null : day;
+  updateDayStyles();
+  drawMap();
+}
+function updateDayStyles() {
+  document.querySelectorAll('.day-card').forEach(card => {
+    const d = +card.dataset.day;
+    const color = DAY_COLORS[(d - 1) % 7];
+    if (state.focusDay === d) {
+      card.style.opacity = '1';
+      card.style.background = hexToRgba(color, 0.08);
+      card.style.boxShadow = `0 0 0 2px ${hexToRgba(color, 0.45)}`;
+    } else if (state.focusDay) {
+      card.style.opacity = '.5';
+      card.style.background = '';
+      card.style.boxShadow = '';
+    } else {
+      card.style.opacity = '1';
+      card.style.background = '';
+      card.style.boxShadow = '';
+    }
+  });
+}
+function chillHint(dayNo) {
+  const card = document.querySelector(`.day-card[data-day="${dayNo}"]`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.remove('flash');
+  void card.offsetWidth;
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 2600);
+}
+
+async function autoRelax(dayNo) {
+  const day = state.plans.find(d => d.day === dayNo);
+  if (!day || !day.spots.length) return;
+  // 自动移除当天耗时最长的项目并重新规划
+  const longest = day.spots.reduce((a, b) => (b.duration_hours > a.duration_hours ? b : a));
+  state.picked.delete(longest.id);
+  try {
+    const data = await api('/api/plan', {
+      city: state.city, days: state.days, spot_ids: [...state.picked],
+      companion: state.companion, budget: state.budget, season: state.season, style: state.style
+    });
+    state.plans = data.plans;
+    state.budgetTotal = data.budget_total;
+    state.lodging = data.lodging;
+    renderPlans();
+    toast(`已自动删掉「${longest.name}」（${longest.duration_hours}h），路线已重新规划`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function renderPlans() {
+  const total = state.plans.reduce((a, d) => a + d.est_total_hours, 0);
+  const cn = state.meta.cities.find(c => c.key === state.city).name;
+  const cl = state.meta.companions.find(c => c.key === state.companion).label;
+  const mealCount = state.plans.reduce((n, d) => n + d.spots.filter(s => s.is_meal).length, 0);
+  $('resultSummary').innerHTML =
+    `${cn} · ${cl} · ${state.budget}：<b>${state.plans.length}</b> 天行程，<b>${state.picked.size}</b> 个景点 + <b>${mealCount}</b> 处餐饮，游玩+交通约 <b>${total.toFixed(1)} 小时</b>`;
+
+  // 综合预算条
+  const bt = state.budgetTotal;
+  $('budgetBar').innerHTML = bt
+    ? `💰 综合预算 ≈ <b>¥${bt.grand}</b> / 人（门票 ¥${bt.tickets} + 交通 ¥${bt.traffic} + 餐饮 ¥${bt.food} + 住宿 ¥${bt.hotel} · ${bt.nights} 晚）`
+    : '';
+
+  // 住宿区域推荐
+  if (state.lodging) {
+    $('lodgingCard').style.display = '';
+    $('lodgingCard').innerHTML = `
+      <div style="font-size:13px;color:var(--text-sub);font-weight:700;">🏨 住宿区域推荐</div>
+      <div class="l-area">${state.lodging.area}</div>
+      <div class="l-reason">${state.lodging.reason}</div>
+      <div class="l-reason">📌 住宿参考价约 ¥${HOTEL_PRICE[state.budget]}/晚·人（双人同住人均），共 ${Math.max(0, state.plans.length - 1)} 晚</div>`;
+  }
+
+  $('planList').innerHTML = state.plans.map(day => {
+    const slots = {};
+    day.spots.forEach(s => { (slots[s.time_slot] = slots[s.time_slot] || []).push(s); });
+    const SLOT_COLORS = { '早': '#b9770e', '午餐': '#e8963a', '下午': '#3a86d6', '晚餐': '#c0574f', '晚': '#5a3f8f' };
+    const slotHtml = ['早', '午餐', '下午', '晚餐', '晚']
+      .filter(sl => slots[sl])
+      .map(sl => `
+        <div class="slot-sec ${sl === '午餐' || sl === '晚餐' ? 'meal-sec' : ''}">
+          <div class="slot-title">
+            <span class="dot" style="background:${SLOT_COLORS[sl]}"></span>
+            ${SLOT_LABEL[sl] || sl}${sl === '午餐' || sl === '晚餐' ? ' · 就近推荐' : ''}
+          </div>
+          <ul class="route-list">
+            ${slots[sl].map((s, i) => `
+              <li${s.is_meal ? ' class="meal-item"' : ''}>
+                <span class="r-idx" style="background:${s.is_meal ? '#e8963a' : DAY_COLORS[(day.day - 1) % 7]}">·</span>
+                <div class="r-main">
+                  <div class="r-name">${s.emoji} ${s.name}${s.is_meal ? ' <span class="meal-badge">就近推荐</span>' : ''}</div>
+                  ${s.is_meal ? '' : `<div class="r-desc">${s.desc}</div>`}
+                  <div class="r-tip">${s.tips.length ? '⚠️ ' + s.tips[0] : ''}</div>
+                </div>
+                <div class="r-time"><b>${s.duration_hours}h</b> 游玩<br>${s.travel_from_prev_min ? '🚕 ' + s.travel_from_prev_min + 'min' : '🏠 出发'}</div>
+                <button class="r-del" title="移除并重新规划" onclick="event.stopPropagation(); removeSpot('${s.id}')">✕</button>
+              </li>`).join('')}
+          </ul>
+        </div>`).join('');
+
+    return `
+      <div class="card day-card" data-day="${day.day}" style="cursor:pointer;" onclick="focusDay(${day.day})" title="点我高亮这天的路线">
+        <div class="day-head">
+          <span class="d-label">DAY ${day.day}</span>
+          <span class="d-theme">${day.theme}</span>
+          <span class="day-budget">本日预算 ≈ ¥${day.budget.total}</span>
+          <span class="d-stats">游玩 ${day.play_hours}h + 交通 ${day.travel_min}min${day.est_total_hours > 12 ? ' <span class="too-long">⚠ 太满，建议减 1 个</span>' : ''}</span>
+          <span class="energy" title="体力值 = 项目数×2 + 游玩小时×0.5 ÷ 基准（按节奏）">
+            <span class="e-bar"><i style="width:${Math.min(day.energy_pct, 100)}%;background:${ENERGY_COLOR[day.energy_level] || '#b9770e'}"></i></span>
+            <span class="e-lv" style="background:${ENERGY_COLOR[day.energy_level] || '#b9770e'}">${day.energy_level === '松紧' ? '松弛' : day.energy_level}</span>${day.energy_pct}%
+          </span>
+        </div>
+        ${day.energy_level === '特种兵' ? `<div class="energy-chill"><span onclick="event.stopPropagation(); chillHint(${day.day})">🌤 今日偏特种兵，要松弛点吗？</span><button class="btn btn-ghost" style="padding:4px 12px;font-size:12px;margin-left:10px;" onclick="event.stopPropagation(); autoRelax(${day.day})">帮我删一个</button></div>` : ''}
+        ${slotHtml}
+      </div>`;
+  }).join('');
+
+  // 给每个景点的序号打上全局顺序（每天从 1 开始）
+  document.querySelectorAll('.day-card').forEach((card, di) => {
+    card.querySelectorAll('.r-idx').forEach((el, si) => { el.textContent = si + 1; });
+  });
+
+  updateDayStyles();
+  drawMap();
+}
+
+/* ---------- 地图（高清渲染 + 滚轮缩放 + 拖拽平移） ---------- */
+let mapZoom = 1, mapPan = { x: 0, y: 0 }, mapBound = false;
+function mapZoomBy(f) { mapZoom = Math.max(0.6, Math.min(4, mapZoom * f)); drawMap(); }
+function mapReset() { mapZoom = 1; mapPan = { x: 0, y: 0 }; drawMap(); }
+
+function drawMap() {
+  const wrap = $('mapCanvasWrap');
+  const W = 820, H = 380, DPR = 2;
+  let cv = $('mapCanvas');
+  if (!cv) {
+    wrap.innerHTML = `<canvas id="mapCanvas" width="${W * DPR}" height="${H * DPR}"></canvas>`;
+    cv = $('mapCanvas');
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  if (!state.plans || !state.plans.length) return;
+  const center = state.meta.cities.find(c => c.key === state.city);
+  const spots = [];
+  state.plans.forEach(day => day.spots.forEach(s => spots.push({ ...s, day: day.day })));
+  if (!spots.length) return;
+
+  const lats = [center.lat, ...spots.map(s => s.lat)];
+  const lngs = [center.lng, ...spots.map(s => s.lng)];
+  const pad = 70;
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const spanLng = Math.max(maxLng - minLng, 0.05), spanLat = Math.max(maxLat - minLat, 0.05);
+  // 缩放 + 平移变换
+  const tx = x => (x - W / 2) * mapZoom + W / 2 + mapPan.x;
+  const tyy = y => (y - H / 2) * mapZoom + H / 2 + mapPan.y;
+  const px = lng => tx(pad + (lng - minLng) / spanLng * (W - pad * 2));
+  const py = lat => tyy(H - pad - (lat - minLat) / spanLat * (H - pad * 2));
+
+  // 连线 + 每段交通分钟（点击某天卡片时，其余天淡化）
+  state.plans.forEach(day => {
+    const focused = !state.focusDay || day.day === state.focusDay;
+    ctx.globalAlpha = focused ? 1 : 0.13;
+    ctx.strokeStyle = DAY_COLORS[(day.day - 1) % 7];
+    ctx.lineWidth = (focused && state.focusDay) ? 4 : 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px(center.lng), py(center.lat));
+    day.spots.forEach(s => ctx.lineTo(px(s.lng), py(s.lat)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    let prev = { lat: center.lat, lng: center.lng };
+    day.spots.forEach((s, i) => {
+      if (i > 0 && s.travel_from_prev_min && (!state.focusDay || day.day === state.focusDay)) {
+        const x1 = px(prev.lng), y1 = py(prev.lat), x2 = px(s.lng), y2 = py(s.lat);
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+        const mx = (x1 + x2) / 2 + (-dy / len) * 12;
+        const my = (y1 + y2) / 2 + (dx / len) * 12;
+        ctx.font = '11px sans-serif';
+        const label = s.travel_from_prev_min + 'min';
+        const w = ctx.measureText(label).width + 10;
+        ctx.fillStyle = 'rgba(42,109,181,.85)';
+        ctx.beginPath(); ctx.rect(mx - w / 2, my - 9, w, 17); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my + 1);
+      }
+      prev = s;
+    });
+    ctx.textBaseline = 'alphabetic';
+  });
+  ctx.globalAlpha = 1;
+
+  // 市中心
+  ctx.fillStyle = '#1e5a9e';
+  ctx.beginPath(); ctx.arc(px(center.lng), py(center.lat), 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('★', px(center.lng), py(center.lat) + 3);
+
+  // 景点 + 标签（交替上下偏移减少重叠）
+  spots.forEach((s, i) => {
+    const focused = !state.focusDay || s.day === state.focusDay;
+    ctx.globalAlpha = focused ? 1 : 0.13;
+    const color = DAY_COLORS[(s.day - 1) % 7];
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px(s.lng), py(s.lat), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${s.emoji}${s.name}`, px(s.lng), py(s.lat) + (i % 2 ? 20 : -11));
+  });
+  ctx.globalAlpha = 1;
+
+  if (!mapBound) {
+    mapBound = true;
+    cv.addEventListener('wheel', e => { e.preventDefault(); mapZoomBy(e.deltaY < 0 ? 1.15 : 0.87); }, { passive: false });
+    let drag = null;
+    cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, px: mapPan.x, py: mapPan.y }; cv.style.cursor = 'grabbing'; });
+    window.addEventListener('mousemove', e => { if (!drag) return; mapPan.x = drag.px + (e.clientX - drag.x); mapPan.y = drag.py + (e.clientY - drag.y); drawMap(); });
+    window.addEventListener('mouseup', () => { drag = null; const c = $('mapCanvas'); if (c) c.style.cursor = 'grab'; });
+    cv.style.cursor = 'grab';
+  }
+}
+
+$('copyBtn').addEventListener('click', () => {
+  window.TripEngine.printItinerary(state);
+});
+
+/* ---------- 步骤切换 ---------- */
+function goStep(n) {
+  ['step1', 'step2', 'step3'].forEach((id, i) => $('step' + (i + 1)).style.display = (i + 1 === n ? '' : 'none'));
+  ['st1', 'st2', 'st3'].forEach((id, i) => {
+    const el = $(id);
+    el.classList.toggle('active', i + 1 === n);
+    el.classList.toggle('done', i + 1 < n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('backBtn').addEventListener('click', () => { goStep(2); renderSpotsView(); });
+$('restartBtn').addEventListener('click', () => { goStep(1); });
+
+/* ---------- 添加项目面板（Step3 内增补） ---------- */
+let addSel = new Set();
+function renderAddPanel() {
+  const rest = state.recommended.filter(s => !state.picked.has(s.id));
+  $('addGrid').innerHTML = rest.length
+    ? rest.map(s => `
+      <div class="add-item ${addSel.has(s.id) ? 'sel' : ''}" onclick="toggleAddItem('${s.id}')">
+        <span>${s.emoji}</span>
+        <span class="ai-name">${s.name}</span>
+        <span class="ai-meta">${s.duration_hours}h · ${SLOT_LABEL[s.best_time] || s.best_time}</span>
+      </div>`).join('')
+    : `<div style="font-size:13px;color:var(--text-sub);padding:10px 0;">候选项目都已加入路线啦，去换一批推荐或调整天数吧</div>`;
+}
+function toggleAddItem(id) {
+  if (addSel.has(id)) addSel.delete(id); else addSel.add(id);
+  renderAddPanel();
+}
+$('addBtn').addEventListener('click', () => {
+  addSel.clear(); renderAddPanel(); $('addPanel').classList.toggle('show');
+});
+$('addCloseBtn').addEventListener('click', () => $('addPanel').classList.remove('show'));
+$('addApplyBtn').addEventListener('click', async () => {
+  if (!addSel.size) return toast('先勾选要添加的项目');
+  addSel.forEach(id => state.picked.add(id));
+  addSel.clear(); $('addPanel').classList.remove('show');
+  await doPlan();
+  toast('已添加，路线已重新规划');
+});
+
+init();
+</script>
+</body>
+</html>
